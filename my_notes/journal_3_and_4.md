@@ -42,6 +42,7 @@ Module 9 started streaming with Kafka. The big idea for me was storing events in
 
 
 Entry 10:
+This module went over streaming systems in general and then Spark Streaming. The most important concept seemed to be event time vs processing time. Data doesn't always arrive when it happened (like an app used in airplane mode), so grouping by when it arrives can put it in the wrong window. Watermarks are how the system decides when it's waited long enough. I liked the idea that streams and tables are two views of the same thing, and that MapReduce can be described that way too. In the transformWithState demo it was cool to stop the query, restart it, and see it pick up where it left off. I'll admit I had a hard time focusing in the Kafka lecture, so Lab 8 is where it came together for me. Feedback: the Lab 8 handout is from 2023 and is written for Windows and ZooKeeper. Kafka 4.x doesn't use ZooKeeper anymore, so I had to follow the current quickstart instead.
 
 
 Entry 11:
