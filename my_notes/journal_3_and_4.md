@@ -1,0 +1,52 @@
+## DS7200 Journal
+
+Sabine Segaloff
+
+Entry 1: 
+
+I came into this module somewhat familiar with MapReduce, but the CAP theorem (and its tradeoffs) and Spark were both new to me. Though I had *heard* of Spark. The most important ideas were how MapReduce breaks a job into map, shuffle, and reduce steps, and the CAP tradeoff (consistent vs available). The most challenging part for me was consistent hashing and the uhashring lab. I got a bit lost in the lecture on the hash ring, and the point of it wasn't clear to me at first, even after we went over it in class. What helped me eventually get it more was thinking about the problem it solves. With mod N hashing, adding a server moves almost every key. With a hash ring, only a small fraction of keys move, and virtual nodes keep any one server from becoming a hot spot. Later, salting in module 3 reminded me of this, since both spread a hot spot out by splitting one thing into many pieces (I think). One of my classmates was kind enough to draw me a diagram and walk me through it. I enjoyed the logfile lab, which was a quick way to see how certain things have to be done differently in Spark than in plain Python.
+
+I have a hard time in this class given that it is via Zoom at the slump period of the day. I find that when we follow along with the code I am most engaged. I greatly appreciate a "big picture" setup when possible. So I really appreciate the learning objective markdown files.
+
+
+Entry 2:
+Module 2 went deeper into RDDs and explained what happens when Spark runs on a cluster. The most important concept seemed to be lazy evaluation. This is what makes Spark different from the other things I'm used to. Spark doesn't compute anything until an action is called. The challenging parts were a few logistical details. They weren't so much hard as things I needed to make an effort to remember. Like that filtering has to happen before a flatMap split, and saveAsTextFile creates a directory instead of a file, so re-running the cell causes a failure. I am a tad confused as to why RDDs would get used over data frames. But I'm working on that.
+
+
+Entry 3:
+This module went over DataFrames and Spark SQL and the aspects that matter at scale. I liked the commercial data lab. The nested JSON forced me to learn how to use printSchema() and the levels parameter. (Though now that I think about it, JSON Hero could've been a good resource too.) I found that the obvious fields were often mostly null or inconsistently encoded. For example, street_address was mostly empty, and closing times were stored as both HHMM and HHMMSS. The big takeaway I had was that most of the issue was understanding the data, not Spark syntax. The Spark syntax isn't too complex, and it's simple to look up. I enjoyed the RLE and Parquet demo. It was cool to find that good compression and the ability to skip row groups on a filter were separate properties. I will admit that I don't really understand Catalyst yet but I'm working on shoring up that knowledge over the coming weekend.
+
+
+Entry 4:
+Module 4 had us move from handling data to doing machine learning in Spark with MLlib. We started with sparse vectors and matrices, which store only the nonzero values. That made sense since things like a customer by product matrix are such that almost everything is zero. The most important idea we covered was the fit, transform, evaluate pattern, since every model in the DataFrame API follows it. I liked seeing how training gets split up. Each partition computes partial statistics or gradients and then they get combined. A great point was made (I think by Adam) that when something combines gradients, it's worth asking if it can be parallelized. The caching experiment was an excellent example. Caching the training data took the loop from about 1.9 seconds to 0.9, with the exact same RMSE, because without caching Spark redoes the whole read, assemble, and scale pipeline every iteration. I had a bit of confusion going between the DataFrame and RDD modules, but I think I've gotten them down.
+
+
+Entry 5:
+This module was about unsupervised learning (k-means and Gaussian mixture models) and also dimensionality reduction with PCA and SVD. The k-means loop itself is simple enough. You assign points to the nearest centroid, move the centroids, and repeat. But it can get stuck in a local minimum, which is why we care about initialization (k-means++ and k-means||). I liked that k-means|| was basically a fix for k-means++ being too sequential to run well on a cluster. The silhouette score was easier for me to understand once I did a toy example by hand. The fidelity lab was cool. I had a bit of a hard time wrapping my head around WCSS but doing some by hand calculation (as I mentioned before) really helped.
+
+
+Entry 6:
+Module 6 went over recommender systems, feature utilities, and pipelines. The recommender part was about alternating least squares. It breaks the user by item matrix into two smaller matrices and fixes one side at a time so each step is just ridge regression. We noted in class that comparing every user to every other user with cosine similarity doesn't scale, and that ALS is a way around that. The difference between explicit and implicit feedback was useful to me. Play counts aren't ratings, so the model treats them more like "did they listen, and how confident are we?" The feature utilities were a nice set of tools (StringIndexer, OneHotEncoder, MaxAbsScaler), and we use pipelines to tie them together so we don't accidentally fit anything on the test set. I think the most challenging thing for me was in the AutoScrobbler lab, I wasn't sure if I should use mean or pooling for the recall.
+
+
+Entry 7:
+This module was about training models when the data or the model is too big for one machine. The two main approaches are data parallelism and model parallelism. Data parallelism is what Spark does. Each worker has a full copy of the model and trains on its own chunk of the data. The part I got stuck on was what happens after that, since all the copies have to get synced back up. Ring-Allreduce made sense to me once I saw that it passes pieces around a ring so the driver isn't a bottleneck. The parameter server lets workers skip waiting on each other, but then some of them are working with old parameters. I also wrote in my notes that a fully connected neural network is hard to split up because the neurons depend on each other (I think). Splitting things up relies on the pieces being independent. I'm still a tad unsure about that one. I liked the Gorila demo, especially seeing the shared replay buffer compared to the local one.
+
+
+Entry 8:
+Module 8 was an intro to AWS. EC2 is for computing, S3 is for storage, and IAM controls who can do what. The most important idea was how roles and policies fit together. A policy says what actions are allowed on what resources, and a role is something an EC2 instance can take on to get those permissions. In Lab 7 my first attempt to read the file from EC2 got a 403 error. It turned out I had pasted the S3 URI into the ARN in my policy, so it was pointing at something that didn't exist. Honestly that mistake taught me the difference between a URI and an ARN better than the reading did. The static website lab was pretty straightforward. One piece of feedback is that the S3 lab handout says "DS 5110 Big Data Systems" at the top. I also would have preferred not to put my own credit card on an AWS account for a class.
+
+
+Entry 9:
+Module 9 started streaming with Kafka. The big idea for me was storing events in a log instead of storing things in a database. A second dose of medication is a new event added to the end, not an update to a row. Kafka manages those logs. Topics get split into partitions, and order is only guaranteed within a partition. Reading a message doesn't delete it, so a new consumer can go back and replay everything. I liked the first part of the MiniKafka demo, where the log was just a file and two readers could be at different spots in it. The schema enforcement slides reminded me of the commercial data lab. Silent schema drift (where nothing crashes but the results are wrong) is exactly what the mixed HHMM and HHMMSS closing times would look like in a stream. The delivery semantics part (at-most-once, at-least-once, exactly-once) was hard for me to follow. I also didn't get through the full MiniKafka demo, so I want to go back and run the rest of it, since that's where those ideas actually get shown.
+
+
+Entry 10:
+
+
+Entry 11:
+Module 11 went over data lakes, data warehouses, and lakehouses, using Delta Lake as the example. A plain data lake is basically a folder of Parquet files, so nothing stops a bad write. Delta Lake adds a transaction log next to the files, and a write only counts once it makes it into the log. The most important idea for me was that pretty much every Delta feature comes from that one log (schema enforcement, updates and deletes, time travel). It was interesting that this is the same append-only log idea as Kafka. Time travel seems a lot like replaying from an old offset (I think). I liked that the log keeps a record of every change, so you can go back and see what happened to the data. It was also cool that the log is just JSON files you can open and read, like the MiniKafka folder. Time travel was my favorite part, especially being able to roll back a bad job instead of losing the data. I didn't get the Delta demo running in my own repo, so most of what I know is from following along in class. Running it myself is probably the best way to make it stick.
+
+
+Entry 12:
+The last module was about vector embeddings and vector stores. Honestly this was more familiar to me than most of the course. An embedding turns something like a sentence into a vector so that things with similar meanings end up close together. A vector store keeps those vectors and finds similar ones quickly, which is what semantic search and RAG use. The most important idea was that vector databases do approximate search instead of exact search, because comparing a query to every vector doesn't scale. That reminded me of module 6, where comparing every user to every other user didn't scale either. Random projection is one way to speed it up by projecting into fewer dimensions, which ties back to the dimensionality reduction in module 5. The hard part for me was running the Pinecone lab. I couldn't get Colab to run fast enough, since my free Google Pro account expired a year ago.
